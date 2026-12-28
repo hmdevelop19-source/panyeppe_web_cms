@@ -14,11 +14,11 @@ class UpdateAgendaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'required|string|max:255',
-            'content' => 'required',
+            'title' => 'sometimes|required|string|max:255',
+            'content' => 'sometimes|required',
             'location' => 'nullable|string|max:255',
-            'event_date' => 'required|date',
-            'status' => 'required|in:published,draft',
+            'event_date' => 'sometimes|required|date',
+            'status' => 'sometimes|required|in:published,draft',
         ];
     }
 }

@@ -62,11 +62,11 @@ class PostController extends Controller
         $this->authorize('update', $post);
 
         // Penulis cannot publish directly
-        if ($request->user()->cannot('publish', Post::class) && $validated['status'] === 'published') {
+        if ($request->user()->cannot('publish', Post::class) && ($validated['status'] ?? null) === 'published') {
             $validated['status'] = 'pending';
         }
 
-        if ($validated['status'] === 'published' && ! $post->published_at) {
+        if (($validated['status'] ?? null) === 'published' && ! $post->published_at) {
             $validated['published_at'] = now();
         }
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\AgendaResource;
 use App\Http\Resources\AnnouncementResource;
 use App\Http\Resources\FacilityResource;
+use App\Http\Resources\MediaResource;
 use App\Http\Resources\PageResource;
 use App\Http\Resources\PostResource;
 use App\Http\Resources\RecognitionResource;
@@ -66,8 +67,10 @@ class PublicController extends Controller
                         ->take(8)
                         ->get()
                 ),
-                'featured_video' => new VideoResource(Video::where('is_featured', true)->first()),
-                'gallery' => Media::where('show_in_gallery', true)->latest()->take(8)->get(),
+                'featured_video' => ($featuredVideo = Video::where('is_featured', true)->first())
+                    ? new VideoResource($featuredVideo)
+                    : null,
+                'gallery' => MediaResource::collection(Media::where('show_in_gallery', true)->latest()->take(8)->get()),
                 'stats' => [
                     'santri' => $statsSettings['stats_santri'] ?? '3.275',
                     'asatidz' => $statsSettings['stats_asatidz'] ?? '214',
@@ -205,7 +208,7 @@ class PublicController extends Controller
     {
         $gallery = Media::where('show_in_gallery', true)->latest()->paginate(24);
 
-        return response()->json($gallery);
+        return MediaResource::collection($gallery);
     }
 
     public function getVideos(Request $request)

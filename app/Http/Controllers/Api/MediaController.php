@@ -100,8 +100,8 @@ class MediaController extends Controller
             return response()->json(['message' => 'Gagal: Media ini sedang digunakan oleh Artikel atau Halaman.'], 400);
         }
 
-        // Delete the physical file - removing Storage::url prefix to get the relative path
-        $relativePath = str_replace('/storage/', '', $medium->file_path);
+        // Delete the physical file - removing leading storage/ prefix to get the relative path on public disk
+        $relativePath = preg_replace('#^/?storage/#', '', $medium->file_path);
         Storage::disk('public')->delete($relativePath);
 
         $medium->delete();

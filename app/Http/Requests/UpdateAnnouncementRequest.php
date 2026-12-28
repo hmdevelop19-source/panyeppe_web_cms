@@ -14,9 +14,9 @@ class UpdateAnnouncementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'required|string|max:255',
-            'content' => 'required',
-            'status' => 'required|in:published,draft',
+            'title' => 'sometimes|required|string|max:255',
+            'content' => 'sometimes|required',
+            'status' => 'sometimes|required|in:published,draft',
             'priority' => 'nullable|in:normal,high',
         ];
     }

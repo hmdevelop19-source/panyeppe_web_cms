@@ -7,12 +7,17 @@ use App\Http\Requests\StoreVideoRequest;
 use App\Http\Requests\UpdateVideoRequest;
 use App\Http\Resources\VideoResource;
 use App\Models\Video;
+use Illuminate\Http\Request;
 
 class VideoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $videos = Video::latest()->paginate(12);
+        $videos = Video::when($request->search, function ($query, $search) {
+            $query->where('title', 'like', "%{$search}%");
+        })
+            ->latest()
+            ->paginate($request->per_page ?? 12);
 
         return VideoResource::collection($videos);
     }

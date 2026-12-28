@@ -84,13 +84,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('banners', BannerController::class);
     Route::apiResource('categories', CategoryController::class);
 
+    // Publicly accessible to authenticated panel users so ProtectedRoute can load role matrix
+    Route::get('/permissions', [PermissionController::class, 'index']);
+
     // Settings & System (Admin only)
     Route::middleware('admin')->group(function () {
         Route::get('/settings', [SettingController::class, 'index']);
         Route::post('/settings', [SettingController::class, 'update']);
         Route::post('/settings/upload-logo', [SettingController::class, 'uploadLogo']);
         Route::apiResource('users', UserController::class);
-        Route::get('/permissions', [PermissionController::class, 'index']);
         Route::post('/permissions', [PermissionController::class, 'update']);
     });
 

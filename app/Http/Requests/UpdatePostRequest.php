@@ -24,12 +24,12 @@ class UpdatePostRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'required|string|max:255',
+            'title' => 'sometimes|required|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
-            'content' => 'required',
+            'content' => 'sometimes|required',
             'cover_image' => 'nullable|string',
             'cover_image_id' => 'nullable|exists:media,id',
-            'status' => 'required|in:published,draft,pending',
+            'status' => 'sometimes|required|in:published,draft,pending',
             'excerpt' => 'nullable|string|max:500',
         ];
     }
