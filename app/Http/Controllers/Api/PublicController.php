@@ -23,6 +23,7 @@ use App\Models\Testimonial;
 use App\Models\Video;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 class PublicController extends Controller
 {
@@ -277,5 +278,201 @@ class PublicController extends Controller
 
             return FacilityResource::collection($facilities);
         });
+    }
+
+    /**
+     * Indonesian Hijri calendar data synced with Kemenag SIHAT & MABIMS.
+     */
+    public function getHijriCalendar()
+    {
+        $todayIso = now('Asia/Jakarta')->toDateString();
+
+        $sihatData = Cache::remember('kemenag_sihat_hijri_db', 21600, function () {
+            $fallbackTaqwim = [
+                '1447-1' => '2025-06-27',
+                '1447-2' => '2025-07-26',
+                '1447-3' => '2025-08-25',
+                '1447-4' => '2025-09-23',
+                '1447-5' => '2025-10-23',
+                '1447-6' => '2025-11-22',
+                '1447-7' => '2025-12-21',
+                '1447-8' => '2026-01-20',
+                '1447-9' => '2026-02-19',
+                '1447-10' => '2026-03-21',
+                '1447-11' => '2026-04-19',
+                '1447-12' => '2026-05-18',
+                '1448-1' => '2026-06-16',
+                '1448-2' => '2026-07-16',
+                '1448-3' => '2026-08-14',
+                '1448-4' => '2026-09-13',
+                '1448-5' => '2026-10-12',
+                '1448-6' => '2026-11-11',
+                '1448-7' => '2026-12-10',
+                '1448-8' => '2027-01-09',
+                '1448-9' => '2027-02-08',
+                '1448-10' => '2027-03-10',
+            ];
+
+            $fallbackHariBesar = [
+                ['bulan' => 1, 'hari' => 1, 'nama' => 'Tahun Baru Hijriah', 'libur' => true],
+                ['bulan' => 1, 'hari' => 10, 'nama' => 'Hari Asyura', 'libur' => false],
+                ['bulan' => 3, 'hari' => 12, 'nama' => 'Maulid Nabi Muhammad SAW', 'libur' => true],
+                ['bulan' => 7, 'hari' => 27, 'nama' => 'Isra Mikraj', 'libur' => true],
+                ['bulan' => 8, 'hari' => 15, 'nama' => 'Nisfu Syakban', 'libur' => false],
+                ['bulan' => 9, 'hari' => 1, 'nama' => 'Awal Ramadan', 'catatan' => 'ditetapkan melalui sidang isbat', 'libur' => false],
+                ['bulan' => 9, 'hari' => 17, 'nama' => 'Nuzulul Quran', 'libur' => false],
+                ['bulan' => 10, 'hari' => 1, 'nama' => 'Idulfitri', 'catatan' => 'ditetapkan melalui sidang isbat', 'libur' => true],
+                ['bulan' => 12, 'hari' => 9, 'nama' => 'Hari Arafah', 'libur' => false],
+                ['bulan' => 12, 'hari' => 10, 'nama' => 'Iduladha', 'catatan' => 'ditetapkan melalui sidang isbat', 'libur' => true],
+            ];
+
+            try {
+                $response = Http::timeout(6)
+                    ->withHeaders(['Accept-Language' => 'id-ID,id;q=0.9'])
+                    ->get('https://sihat.kemenag.go.id/kalender-hijriah');
+
+                if ($response->successful()) {
+                    $clean = str_replace('\"', '"', $response->body());
+                    $taqwim = null;
+                    $hariBesar = null;
+
+                    if (preg_match('/"taqwimDb":(\{[^}]+\})/', $clean, $m1)) {
+                        $decoded = json_decode($m1[1], true);
+                        if (is_array($decoded) && count($decoded) > 0) {
+                            $taqwim = $decoded;
+                        }
+                    }
+
+                    if (preg_match('/"hariBesarDb":(\[[^\]]+\])/', $clean, $m2)) {
+                        $decoded = json_decode($m2[1], true);
+                        if (is_array($decoded) && count($decoded) > 0) {
+                            $hariBesar = array_map(function ($item) {
+                                if (($item['catatan'] ?? null) === '$undefined') {
+                                    unset($item['catatan']);
+                                }
+                                return $item;
+                            }, $decoded);
+                        }
+                    }
+
+                    if ($taqwim) {
+                        return [
+                            'source' => 'sihat.kemenag.go.id',
+                            'taqwim' => $taqwim,
+                            'hari_besar' => $hariBesar ?? $fallbackHariBesar,
+                        ];
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Fall back to cached/built-in Kemenag MABIMS seed
+            }
+
+            return [
+                'source' => 'kemenag-mabims-seed',
+                'taqwim' => $fallbackTaqwim,
+                'hari_besar' => $fallbackHariBesar,
+            ];
+        });
+
+        $todayHijri = Cache::remember("mabims_today_{$todayIso}", 3600, function () use ($todayIso, $sihatData) {
+            try {
+                $res = Http::timeout(5)->get('https://api.mabims.dev/api/v1/today', [
+                    'tz' => 'Asia/Jakarta',
+                ]);
+                if ($res->successful()) {
+                    $json = $res->json();
+                    if (! empty($json['output'])) {
+                        return $json['output'];
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Compute from taqwimDb below
+            }
+
+            return $this->computeHijriFromTaqwim($todayIso, $sihatData['taqwim'] ?? []);
+        });
+
+        return response()->json([
+            'source' => $sihatData['source'],
+            'today_gregorian' => $todayIso,
+            'today_hijri' => $todayHijri,
+            'taqwim' => $sihatData['taqwim'],
+            'hari_besar' => $sihatData['hari_besar'],
+        ]);
+    }
+
+    /**
+     * Convert date between Gregorian and Indonesian Hijri via api.mabims.dev.
+     */
+    public function convertHijriDate(Request $request)
+    {
+        $date = $request->query('date', now('Asia/Jakarta')->toDateString());
+        $calendar = $request->query('calendar', 'gregorian');
+
+        if (! in_array($calendar, ['gregorian', 'hijri'], true) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return response()->json(['message' => 'Parameter tanggal atau kalender tidak valid.'], 422);
+        }
+
+        $cacheKey = "mabims_convert_{$calendar}_{$date}";
+
+        $result = Cache::remember($cacheKey, 86400, function () use ($date, $calendar) {
+            try {
+                $res = Http::timeout(5)->get('https://api.mabims.dev/api/v1/convert', [
+                    'date' => $date,
+                    'calendar' => $calendar,
+                ]);
+                if ($res->successful()) {
+                    return $res->json();
+                }
+            } catch (\Throwable $e) {
+                // Handled below
+            }
+
+            return null;
+        });
+
+        if (! $result) {
+            return response()->json(['message' => 'Layanan konversi kalender tidak tersedia.'], 503);
+        }
+
+        return response()->json($result);
+    }
+
+    private function computeHijriFromTaqwim(string $isoDate, array $taqwim): ?array
+    {
+        $hijriMonths = [
+            1 => 'Muharram', 2 => 'Safar', 3 => 'Rabiulawal', 4 => 'Rabiulakhir',
+            5 => 'Jumadilawal', 6 => 'Jumadilakhir', 7 => 'Rajab', 8 => 'Syakban',
+            9 => 'Ramadan', 10 => 'Syawal', 11 => 'Zulkaidah', 12 => 'Zulhijah',
+        ];
+        $weekdays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+        $matchedKey = null;
+        $matchedStart = null;
+        foreach ($taqwim as $key => $startIso) {
+            if ($startIso <= $isoDate && ($matchedStart === null || $startIso > $matchedStart)) {
+                $matchedStart = $startIso;
+                $matchedKey = $key;
+            }
+        }
+
+        if (! $matchedKey || ! $matchedStart) {
+            return null;
+        }
+
+        [$hYear, $hMonth] = array_map('intval', explode('-', $matchedKey));
+        $diffDays = (int) ((strtotime($isoDate) - strtotime($matchedStart)) / 86400);
+        $hDay = $diffDays + 1;
+        $wIdx = (int) date('w', strtotime($isoDate));
+
+        return [
+            'date' => sprintf('%04d-%02d-%02d', $hYear, $hMonth, $hDay),
+            'calendar' => 'hijri',
+            'day' => $hDay,
+            'month' => $hMonth,
+            'month_name' => $hijriMonths[$hMonth] ?? '',
+            'year' => $hYear,
+            'weekday' => $weekdays[$wIdx] ?? '',
+        ];
     }
 }

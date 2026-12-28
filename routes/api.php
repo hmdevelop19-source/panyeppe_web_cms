@@ -42,6 +42,8 @@ Route::get('/public/menus', [PublicController::class, 'getMenus']);
 Route::get('/public/leaders', [LeaderController::class, 'publicIndex']);
 Route::get('/public/testimonials', [PublicController::class, 'getTestimonials']);
 Route::get('/public/facilities', [PublicController::class, 'getFacilities']);
+Route::get('/public/hijri-calendar', [PublicController::class, 'getHijriCalendar']);
+Route::get('/public/hijri-convert', [PublicController::class, 'convertHijriDate']);
 
 // Public Contact Form (no auth needed, with rate limiting)
 Route::middleware('throttle:5,1')->post('/public/contact', [ContactMessageController::class, 'store']);

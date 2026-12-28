@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -16,21 +15,7 @@ class AuthController extends Controller
         $request->validate([
             'email' => 'required|email',
             'password' => 'required',
-            'captcha_token' => 'required',
         ]);
-
-        // Verify reCAPTCHA
-        $response = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
-            'secret' => env('RECAPTCHA_SECRET_KEY'),
-            'response' => $request->captcha_token,
-            'remoteip' => $request->ip(),
-        ]);
-
-        if (! $response->json('success')) {
-            throw ValidationException::withMessages([
-                'captcha_token' => ['Verifikasi reCAPTCHA gagal. Silakan coba lagi.'],
-            ]);
-        }
 
         $user = User::where('email', $request->email)->first();
 
