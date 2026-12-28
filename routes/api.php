@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\PermissionController;
 use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\PublicController;
+use App\Http\Controllers\Api\RecognitionController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\SitemapController;
 use App\Http\Controllers\Api\TestimonialController;
@@ -42,6 +43,7 @@ Route::get('/public/menus', [PublicController::class, 'getMenus']);
 Route::get('/public/leaders', [LeaderController::class, 'publicIndex']);
 Route::get('/public/testimonials', [PublicController::class, 'getTestimonials']);
 Route::get('/public/facilities', [PublicController::class, 'getFacilities']);
+Route::get('/public/recognitions', [RecognitionController::class, 'publicIndex']);
 Route::get('/public/hijri-calendar', [PublicController::class, 'getHijriCalendar']);
 Route::get('/public/hijri-convert', [PublicController::class, 'convertHijriDate']);
 
@@ -100,6 +102,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('leaders', LeaderController::class);
     Route::apiResource('testimonials', TestimonialController::class);
     Route::apiResource('facilities', FacilityController::class);
+    Route::apiResource('recognitions', RecognitionController::class);
 
     // Contact Messages (Admin)
     Route::get('/contact-messages', [ContactMessageController::class, 'index']);

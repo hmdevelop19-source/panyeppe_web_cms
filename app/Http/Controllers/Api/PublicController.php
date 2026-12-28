@@ -8,6 +8,7 @@ use App\Http\Resources\AnnouncementResource;
 use App\Http\Resources\FacilityResource;
 use App\Http\Resources\PageResource;
 use App\Http\Resources\PostResource;
+use App\Http\Resources\RecognitionResource;
 use App\Http\Resources\VideoResource;
 use App\Models\Agenda;
 use App\Models\Announcement;
@@ -18,6 +19,7 @@ use App\Models\Media;
 use App\Models\Menu;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Recognition;
 use App\Models\Setting;
 use App\Models\Testimonial;
 use App\Models\Video;
@@ -77,6 +79,12 @@ class PublicController extends Controller
                         ->where('is_active', true)
                         ->orderBy('order')
                         ->take(6)
+                        ->get()
+                ),
+                'recognitions' => RecognitionResource::collection(
+                    Recognition::with('image')
+                        ->where('is_active', true)
+                        ->orderBy('sort_order')
                         ->get()
                 ),
             ];

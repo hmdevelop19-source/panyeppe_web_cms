@@ -48,6 +48,24 @@ class SettingController extends Controller
             'header_button_label' => 'nullable|string|max:100',
             'header_button_url' => 'nullable|string|max:255',
             'login_bg_image' => 'nullable|string',
+            // Home sections customization
+            'home_why_eyebrow' => 'nullable|string|max:255',
+            'home_why_title' => 'nullable|string|max:255',
+            'home_why_subtitle' => 'nullable|string|max:500',
+            'home_stat_santri_desc' => 'nullable|string|max:255',
+            'home_stat_asatidz_desc' => 'nullable|string|max:255',
+            'home_stat_alumni_desc' => 'nullable|string|max:255',
+            'home_stat_institusi_desc' => 'nullable|string|max:255',
+            'home_philosophy_eyebrow' => 'nullable|string|max:255',
+            'home_philosophy_title' => 'nullable|string|max:255',
+            'home_philosophy_subtitle' => 'nullable|string|max:500',
+            'home_philosophy_cards' => 'nullable|string',
+            'home_quick_eyebrow' => 'nullable|string|max:255',
+            'home_quick_title' => 'nullable|string|max:255',
+            'home_quick_links' => 'nullable|string',
+            'home_recognition_eyebrow' => 'nullable|string|max:255',
+            'home_recognition_title' => 'nullable|string|max:255',
+            'home_recognition_subtitle' => 'nullable|string|max:500',
         ]);
 
         foreach ($validated as $key => $value) {

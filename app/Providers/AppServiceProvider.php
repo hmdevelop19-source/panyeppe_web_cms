@@ -13,6 +13,7 @@ use App\Models\Setting;
 use App\Models\Testimonial;
 use App\Models\Video;
 use App\Models\Facility;
+use App\Models\Recognition;
 use App\Observers\CacheObserver;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Schema;
@@ -50,5 +51,6 @@ class AppServiceProvider extends ServiceProvider
         Leader::observe(CacheObserver::class);
         Testimonial::observe(CacheObserver::class);
         Facility::observe(CacheObserver::class);
+        Recognition::observe(CacheObserver::class);
     }
 }
