@@ -12,11 +12,11 @@ class PostPolicy
      */
     public function update(User $user, Post $post): bool
     {
-        if ($user->role === 'penulis') {
+        if (in_array($user->role, ['author', 'penulis'], true)) {
             return $user->id === $post->user_id;
         }
 
-        return true; // admin and other roles can update
+        return true; // admin and editor roles can update
     }
 
     /**
@@ -24,6 +24,6 @@ class PostPolicy
      */
     public function publish(User $user): bool
     {
-        return $user->role !== 'penulis';
+        return ! in_array($user->role, ['author', 'penulis'], true);
     }
 }
