@@ -15,16 +15,36 @@ class Page extends Model
     {
         static::creating(function ($page) {
             if (! $page->slug) {
-                $page->slug = Str::slug($page->title);
+                $page->slug = static::generateUniqueSlug($page->title);
+            } else {
+                $page->slug = static::generateUniqueSlug($page->slug);
             }
         });
 
         static::updating(function ($page) {
-            // Gunakan slug permanen untuk stabilitas SEO
             if (! $page->slug) {
-                $page->slug = Str::slug($page->title);
+                $page->slug = static::generateUniqueSlug($page->title, $page->id);
             }
         });
+    }
+
+    public static function generateUniqueSlug(string $source, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($source) ?: 'laman';
+        $slug = $base;
+        $counter = 2;
+
+        while (
+            static::withTrashed()
+                ->where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
     }
 
     protected $fillable = [

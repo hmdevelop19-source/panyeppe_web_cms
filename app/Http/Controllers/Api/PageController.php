@@ -30,6 +30,7 @@ class PageController extends Controller
     public function store(StorePageRequest $request)
     {
         $validated = $request->validated();
+        $validated['content'] = $validated['content'] ?? '';
         $page = Page::create($validated);
 
         return (new PageResource($page->load('imageRelation')))
@@ -44,6 +45,7 @@ class PageController extends Controller
     public function update(UpdatePageRequest $request, Page $page)
     {
         $validated = $request->validated();
+        $validated['content'] = $validated['content'] ?? '';
 
         if ($request->hasFile('image')) {
             if ($page->image) {

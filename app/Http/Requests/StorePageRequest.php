@@ -15,10 +15,21 @@ class StorePageRequest extends FormRequest
     {
         return [
             'title' => 'required|string|max:255',
-            'content' => 'required',
+            'slug' => 'nullable|string|max:255',
+            'content' => $this->input('status') === 'published' ? 'required|string' : 'nullable|string',
             'status' => 'required|in:published,draft',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
             'image_id' => 'nullable|exists:media,id',
             'image_url' => 'nullable|string',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'title.required' => 'Judul laman wajib diisi.',
+            'content.required' => 'Konten laman wajib diisi sebelum diterbitkan.',
         ];
     }
 }
