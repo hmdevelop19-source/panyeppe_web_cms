@@ -66,6 +66,12 @@ class SettingController extends Controller
             'home_recognition_eyebrow' => 'nullable|string|max:255',
             'home_recognition_title' => 'nullable|string|max:255',
             'home_recognition_subtitle' => 'nullable|string|max:500',
+            // Preloader & timing customization
+            'preloader_enabled' => 'nullable|string|max:10',
+            'preloader_min_ms' => 'nullable|integer|min:0|max:15000',
+            'preloader_max_ms' => 'nullable|integer|min:500|max:30000',
+            'preloader_text' => 'nullable|string|max:120',
+            'hero_slide_interval_ms' => 'nullable|integer|min:1500|max:60000',
         ]);
 
         foreach ($validated as $key => $value) {
