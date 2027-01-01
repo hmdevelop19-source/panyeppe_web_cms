@@ -31,6 +31,8 @@ class PageResource extends JsonResource
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,
             'status' => $this->status,
+            'slug_locked' => $this->hasLockedSlug(),
+            'menu' => $this->whenLoaded('menu'),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

@@ -4,18 +4,25 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Menu;
+use App\Models\Page;
 use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
     public function index()
     {
-        return response()->json(
+        return response()->json(Menu::attachPages(
             Menu::with('children')
                 ->whereNull('parent_id')
                 ->orderBy('order')
                 ->get()
-        );
+        ));
+    }
+
+    /** Daftar ringkas laman statis untuk pemilih tautan. */
+    public function pages()
+    {
+        return response()->json(Page::orderBy('title')->get(['id', 'title', 'slug', 'status']));
     }
 
     public function store(Request $request)
@@ -28,7 +35,9 @@ class MenuController extends Controller
             'parent_id' => 'nullable|exists:menus,id',
         ]);
 
-        $menu = Menu::create($validated);
+        $menu = new Menu($validated);
+        $menu->ensureValidParent($validated['parent_id'] ?? null);
+        $menu->save();
 
         return response()->json($menu, 201);
     }
@@ -48,6 +57,7 @@ class MenuController extends Controller
             'parent_id' => 'nullable|exists:menus,id',
         ]);
 
+        $menu->ensureValidParent($validated['parent_id'] ?? null);
         $menu->update($validated);
 
         return response()->json($menu);

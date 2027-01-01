@@ -137,10 +137,9 @@ class PublicController extends Controller
             ->where('status', 'published')
             ->firstOrFail();
 
-        if ($page->image_id && $page->imageRelation) {
-            $page->image_url = url('storage/'.$page->imageRelation->file_path);
-        } elseif ($page->image) {
-            $page->image_url = url('storage/'.$page->image);
+        // Path dari pustaka media sudah diawali "storage/", unggahan lama belum
+        if ($path = $page->imageRelation?->file_path ?? $page->image) {
+            $page->image_url = str_starts_with($path, 'http') ? $path : url('storage/'.preg_replace('#^/?storage/#', '', $path));
         }
 
         return new PageResource($page);
@@ -266,15 +265,28 @@ class PublicController extends Controller
 
     public function getMenus()
     {
-        return response()->json(
-            Menu::with(['children' => function ($q) {
-                $q->where('is_active', true)->orderBy('order');
-            }])
+        $menus = Menu::attachPages(
+            Menu::with(['children' => fn ($q) => $q->where('is_active', true)])
                 ->where('is_active', true)
                 ->whereNull('parent_id')
                 ->orderBy('order')
                 ->get()
         );
+
+        // Menu ke laman yang draf, terhapus, atau tidak ada disembunyikan agar tidak berujung 404
+        $isLive = fn (Menu $menu) => ! $menu->page || $menu->page['status'] === 'published';
+
+        return response()->json($menus->map(function (Menu $menu) use ($isLive) {
+            $children = $menu->children->filter($isLive)->values();
+            $menu->setRelation('children', $children);
+
+            if ($isLive($menu)) {
+                return $menu;
+            }
+
+            // Submenu yang masih aktif tetap bisa dijangkau
+            return $children->isEmpty() ? null : $menu->setAttribute('url', $children->first()->url);
+        })->filter()->values());
     }
 
     public function getTestimonials()

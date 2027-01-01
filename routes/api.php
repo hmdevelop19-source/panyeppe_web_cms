@@ -118,6 +118,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::middleware('module:menus')->group(function () {
         Route::post('/menus/reorder', [MenuController::class, 'reorder']);
+        Route::get('/menus/pages', [MenuController::class, 'pages']);
         Route::apiResource('menus', MenuController::class);
     });
 
