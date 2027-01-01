@@ -33,6 +33,8 @@ class PageMenuTest extends TestCase
             ->assertCreated()->assertJsonPath('data.slug', 'tata-tertib')->assertJsonPath('data.menu.label', 'Tata Tertib')->json('data.id');
         $this->getJson('/api/public/menus')->assertJsonPath('0.children.0.url', '/profil/tata-tertib');
 
+        $this->getJson('/api/pages')->assertOk()->assertJsonPath('data.0.menu.parent.label', 'Profil');
+
         // Ganti alamat: menu ikut berubah walau form tidak mengirim data menu
         $this->putJson("/api/pages/{$id}", $this->payload(['slug' => 'aturan']))->assertOk()->assertJsonPath('data.menu.url', '/profil/aturan');
         $this->getJson('/api/public/pages/aturan')->assertOk();

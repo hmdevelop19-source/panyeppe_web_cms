@@ -27,13 +27,13 @@ class PageController extends Controller
             ->latest()
             ->paginate($request->per_page ?? 10);
 
-        $this->attachMenus($pages);
+        $this->attachMenus($pages->items());
 
         return PageResource::collection($pages);
     }
 
     /** Memuat menu navigasi yang menuju tiap laman (yang aktif didahulukan). */
-    private function attachMenus(iterable $pages): void
+    private function attachMenus(array $pages): void
     {
         $pages = collect($pages);
         $menus = Menu::with('parent:id,label')
