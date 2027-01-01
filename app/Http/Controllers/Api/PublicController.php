@@ -206,7 +206,10 @@ class PublicController extends Controller
 
     public function getGallery(Request $request)
     {
-        $gallery = Media::where('show_in_gallery', true)->latest()->paginate(24);
+        $gallery = Media::where('show_in_gallery', true)
+            ->when($request->category, fn ($query, $category) => $query->where('category', $category))
+            ->latest()
+            ->paginate(24);
 
         return MediaResource::collection($gallery);
     }
