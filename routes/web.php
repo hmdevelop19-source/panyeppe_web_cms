@@ -37,7 +37,7 @@ $serveSPA = function (Request $request) {
     try {
         if (Str::startsWith($uri, 'berita/') || Str::startsWith($uri, 'news-pesantren/') || Str::startsWith($uri, 'artikel/')) {
             $slug = collect(explode('/', $uri))->last();
-            $post = Post::with('coverImage')->where('slug', $slug)->first();
+            $post = Post::with('coverImage')->where('slug', $slug)->where('status', 'published')->first();
             if ($post) {
                 $title = $post->title;
                 $description = Str::limit(strip_tags($post->content), 150);
@@ -47,21 +47,21 @@ $serveSPA = function (Request $request) {
             }
         } elseif (Str::startsWith($uri, 'agenda/')) {
             $slug = collect(explode('/', $uri))->last();
-            $agenda = Agenda::where('slug', $slug)->first();
+            $agenda = Agenda::where('slug', $slug)->where('status', 'published')->first();
             if ($agenda) {
                 $title = 'Agenda: '.$agenda->title;
                 $description = Str::limit(strip_tags($agenda->content), 150);
             }
         } elseif (Str::startsWith($uri, 'pengumuman/')) {
             $slug = collect(explode('/', $uri))->last();
-            $announcement = Announcement::where('slug', $slug)->first();
+            $announcement = Announcement::where('slug', $slug)->where('status', 'published')->first();
             if ($announcement) {
                 $title = 'Pengumuman: '.$announcement->title;
                 $description = Str::limit(strip_tags($announcement->content), 150);
             }
         } elseif (Str::startsWith($uri, 'profil/')) {
             $slug = collect(explode('/', $uri))->last();
-            $page = Page::with('imageRelation')->where('slug', $slug)->first();
+            $page = Page::with('imageRelation')->where('slug', $slug)->where('status', 'published')->first();
             if ($page) {
                 $title = $page->title;
                 $description = Str::limit(strip_tags($page->content), 150);

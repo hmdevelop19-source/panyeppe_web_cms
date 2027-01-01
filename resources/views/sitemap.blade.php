@@ -18,6 +18,11 @@
         <priority>0.8</priority>
     </url>
 
+    <url>
+        <loc>{{ $baseUrl }}/video</loc>
+        <priority>0.7</priority>
+    </url>
+
     @foreach ($pages as $page)
     <url>
         <loc>{{ $baseUrl }}/profil/{{ $page->slug }}</loc>

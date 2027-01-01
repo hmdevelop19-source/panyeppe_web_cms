@@ -78,6 +78,7 @@ class PostController extends Controller
 
     public function destroy(Post $post)
     {
+        $this->authorize('update', $post);
         $post->delete();
 
         return response()->json([
@@ -88,6 +89,7 @@ class PostController extends Controller
     public function restore($id)
     {
         $post = Post::onlyTrashed()->findOrFail($id);
+        $this->authorize('update', $post);
         $post->restore();
 
         return response()->json([
@@ -98,6 +100,7 @@ class PostController extends Controller
     public function forceDelete($id)
     {
         $post = Post::onlyTrashed()->findOrFail($id);
+        $this->authorize('update', $post);
         $post->forceDelete();
 
         return response()->json([

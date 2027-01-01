@@ -18,6 +18,8 @@ class StoreAnnouncementRequest extends FormRequest
             'content' => 'required',
             'status' => 'required|in:published,draft',
             'priority' => 'nullable|in:normal,high',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
         ];
     }
 }

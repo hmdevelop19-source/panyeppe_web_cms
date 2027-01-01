@@ -45,6 +45,10 @@ class UserController extends Controller
     {
         $validated = $request->validated();
 
+        if ($user->id === auth()->id() && ($validated['role'] !== $user->role || $validated['status'] !== $user->status)) {
+            return response()->json(['message' => 'Anda tidak bisa mengubah peran atau status akun sendiri.'], 422);
+        }
+
         if (empty($validated['password'])) {
             unset($validated['password']);
         } else {
@@ -52,6 +56,10 @@ class UserController extends Controller
         }
 
         $user->update($validated);
+
+        if ($user->status !== 'active') {
+            $user->tokens()->delete();
+        }
 
         return (new UserResource($user))
             ->additional(['message' => 'Data pengguna berhasil diperbarui.']);
@@ -63,6 +71,7 @@ class UserController extends Controller
             return response()->json(['message' => 'Anda tidak bisa menghapus akun sendiri.'], 403);
         }
 
+        $user->tokens()->delete();
         $user->delete();
 
         return response()->json([

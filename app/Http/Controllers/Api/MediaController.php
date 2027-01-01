@@ -4,9 +4,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MediaResource;
+use App\Models\Banner;
+use App\Models\Facility;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Recognition;
+use App\Models\Setting;
+use App\Models\Testimonial;
+use App\Observers\CacheObserver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -56,8 +62,6 @@ class MediaController extends Controller
 
     public function update(Request $request, Media $medium)
     {
-        \Log::info('Updating Media ID: '.$medium->id, $request->all());
-
         $validated = $request->validate([
             'show_in_gallery' => 'sometimes|boolean',
             'category' => 'sometimes|nullable|string',
@@ -87,17 +91,25 @@ class MediaController extends Controller
         }
 
         Media::whereIn('id', $request->ids)->update($data);
+        (new CacheObserver)->handle(); // update massal tidak memicu event model
 
         return response()->json(['message' => 'Status media berhasil diperbarui secara massal.']);
     }
 
     public function destroy(Media $medium)
     {
-        $isUsedInPost = Post::where('cover_image_id', $medium->id)->exists();
-        $isUsedInPage = Page::where('image_id', $medium->id)->exists();
+        $usedBy = array_keys(array_filter([
+            'Berita' => Post::where('cover_image_id', $medium->id)->exists(),
+            'Laman' => Page::where('image_id', $medium->id)->exists(),
+            'Fasilitas' => Facility::where('image_id', $medium->id)->exists(),
+            'Recognition' => Recognition::where('image_id', $medium->id)->orWhere('logo_path', $medium->file_path)->exists(),
+            'Slider Beranda' => Banner::where('image_path', $medium->file_path)->exists(),
+            'Testimoni' => Testimonial::where('avatar', $medium->file_path)->exists(),
+            'Pengaturan' => Setting::where('value', $medium->file_path)->exists(),
+        ]));
 
-        if ($isUsedInPost || $isUsedInPage) {
-            return response()->json(['message' => 'Gagal: Media ini sedang digunakan oleh Artikel atau Halaman.'], 400);
+        if ($usedBy) {
+            return response()->json(['message' => 'Gagal: Media ini sedang digunakan oleh '.implode(', ', $usedBy).'.'], 400);
         }
 
         // Delete the physical file - removing leading storage/ prefix to get the relative path on public disk

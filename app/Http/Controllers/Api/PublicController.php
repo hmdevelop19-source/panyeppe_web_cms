@@ -44,7 +44,7 @@ class PublicController extends Controller
             $statsSettings = Setting::whereIn('key', $statsKeys)->pluck('value', 'key');
 
             return [
-                'banners' => Banner::orderBy('order', 'asc')->get(),
+                'banners' => Banner::where('is_active', true)->orderBy('order', 'asc')->get(),
                 'latest_posts' => PostResource::collection(
                     Post::with(['user', 'category', 'coverImage'])
                         ->where('status', 'published')
@@ -55,7 +55,7 @@ class PublicController extends Controller
                 ),
                 'agendas' => AgendaResource::collection(
                     Agenda::where('status', 'published')
-                        ->where('event_date', '>=', now())
+                        ->whereDate('event_date', '>=', now('Asia/Jakarta')->toDateString())
                         ->orderBy('event_date', 'asc')
                         ->take(3)
                         ->get()

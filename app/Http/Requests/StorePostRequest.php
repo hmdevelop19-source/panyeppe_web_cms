@@ -34,6 +34,8 @@ class StorePostRequest extends FormRequest
             'cover_image_id' => 'nullable|exists:media,id',
             'status' => 'required|in:published,draft,pending',
             'excerpt' => 'nullable|string|max:500',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
         ];
     }
 }

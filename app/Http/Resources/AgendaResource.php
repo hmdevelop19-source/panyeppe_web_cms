@@ -14,6 +14,8 @@ class AgendaResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'content' => $this->content,
+            'meta_title' => $this->meta_title,
+            'meta_description' => $this->meta_description,
             'location' => $this->location,
             'event_date' => $this->event_date,
             'status' => $this->status,

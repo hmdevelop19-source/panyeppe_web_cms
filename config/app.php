@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Domain web publik, dipakai untuk tautan di sitemap
+    'url_frontend' => env('FRONTEND_URL', 'https://web.panyeppen.com'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

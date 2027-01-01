@@ -51,44 +51,18 @@ Route::get('/public/hijri-convert', [PublicController::class, 'convertHijriDate'
 Route::middleware('throttle:5,1')->post('/public/contact', [ContactMessageController::class, 'store']);
 
 // Protected routes
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'me']);
+    Route::put('/profile', [UserController::class, 'updateProfile']);
 
-    // Dashboard
-    Route::get('/admin/stats', [DashboardController::class, 'stats']);
-    Route::get('/dashboard', [DashboardController::class, 'index']);
-
-    // Resource CRUDs
-    // Restore & Force Delete Routes (Trash Feature)
-    Route::post('/posts/{id}/restore', [PostController::class, 'restore']);
-    Route::delete('/posts/{id}/force', [PostController::class, 'forceDelete']);
-    Route::apiResource('posts', PostController::class);
-    
-    Route::post('/pages/{id}/restore', [PageController::class, 'restore']);
-    Route::delete('/pages/{id}/force', [PageController::class, 'forceDelete']);
-    Route::get('/pages/slug/{slug}', [PageController::class, 'getBySlug']);
-    Route::apiResource('pages', PageController::class);
-    
-    Route::post('/media/bulk-update', [MediaController::class, 'bulkUpdate']);
-    Route::apiResource('media', MediaController::class);
-    
-    Route::post('/agendas/{id}/restore', [AgendaController::class, 'restore']);
-    Route::delete('/agendas/{id}/force', [AgendaController::class, 'forceDelete']);
-    Route::apiResource('agendas', AgendaController::class);
-    
-    Route::post('/announcements/{id}/restore', [AnnouncementController::class, 'restore']);
-    Route::delete('/announcements/{id}/force', [AnnouncementController::class, 'forceDelete']);
-    Route::apiResource('announcements', AnnouncementController::class);
-    Route::apiResource('videos', VideoController::class);
-    Route::apiResource('banners', BannerController::class);
-    Route::apiResource('categories', CategoryController::class);
-
-    // Publicly accessible to authenticated panel users so ProtectedRoute can load role matrix
+    // Dibaca semua pengguna panel agar menu mengikuti matriks izin
     Route::get('/permissions', [PermissionController::class, 'index']);
+    Route::get('/admin/stats', [DashboardController::class, 'stats']);
 
-    // Settings & System (Admin only)
+    // Khusus super admin
     Route::middleware('admin')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index']);
         Route::get('/settings', [SettingController::class, 'index']);
         Route::post('/settings', [SettingController::class, 'update']);
         Route::post('/settings/upload-logo', [SettingController::class, 'uploadLogo']);
@@ -96,20 +70,62 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/permissions', [PermissionController::class, 'update']);
     });
 
-    Route::put('/profile', [UserController::class, 'updateProfile']);
+    // Modul di bawah ini mengikuti matriks izin yang diatur super admin
+    Route::middleware('module:posts')->group(function () {
+        Route::post('/posts/{id}/restore', [PostController::class, 'restore']);
+        Route::delete('/posts/{id}/force', [PostController::class, 'forceDelete']);
+        Route::apiResource('posts', PostController::class);
+    });
 
-    // Menus
-    Route::post('/menus/reorder', [MenuController::class, 'reorder']);
-    Route::apiResource('menus', MenuController::class);
-    Route::apiResource('leaders', LeaderController::class);
-    Route::apiResource('testimonials', TestimonialController::class);
-    Route::apiResource('facilities', FacilityController::class);
-    Route::apiResource('recognitions', RecognitionController::class);
+    Route::get('/categories', [CategoryController::class, 'index'])->middleware('module:categories,posts');
+    Route::apiResource('categories', CategoryController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->middleware('module:categories');
 
-    // Contact Messages (Admin)
-    Route::get('/contact-messages', [ContactMessageController::class, 'index']);
-    Route::get('/contact-messages/unread-count', [ContactMessageController::class, 'unreadCount']);
-    Route::get('/contact-messages/{contactMessage}', [ContactMessageController::class, 'show']);
-    Route::patch('/contact-messages/{contactMessage}/status', [ContactMessageController::class, 'updateStatus']);
-    Route::delete('/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy']);
+    Route::middleware('module:pages')->group(function () {
+        Route::post('/pages/{id}/restore', [PageController::class, 'restore']);
+        Route::delete('/pages/{id}/force', [PageController::class, 'forceDelete']);
+        Route::get('/pages/slug/{slug}', [PageController::class, 'getBySlug']);
+        Route::apiResource('pages', PageController::class);
+    });
+
+    // Pustaka media dibaca oleh pemilih gambar di semua formulir konten
+    Route::get('/media', [MediaController::class, 'index'])
+        ->middleware('module:media,posts,pages,facilities,recognitions,testimonials,hero');
+    Route::middleware('module:media')->group(function () {
+        Route::post('/media/bulk-update', [MediaController::class, 'bulkUpdate']);
+        Route::apiResource('media', MediaController::class)->only(['store', 'update', 'destroy']);
+    });
+
+    Route::middleware('module:agendas')->group(function () {
+        Route::post('/agendas/{id}/restore', [AgendaController::class, 'restore']);
+        Route::delete('/agendas/{id}/force', [AgendaController::class, 'forceDelete']);
+        Route::apiResource('agendas', AgendaController::class);
+    });
+
+    Route::middleware('module:pengumumans')->group(function () {
+        Route::post('/announcements/{id}/restore', [AnnouncementController::class, 'restore']);
+        Route::delete('/announcements/{id}/force', [AnnouncementController::class, 'forceDelete']);
+        Route::apiResource('announcements', AnnouncementController::class);
+    });
+
+    Route::apiResource('videos', VideoController::class)->middleware('module:videos');
+    Route::apiResource('banners', BannerController::class)->middleware('module:hero');
+    Route::apiResource('leaders', LeaderController::class)->except('show')->middleware('module:leaders');
+    Route::apiResource('testimonials', TestimonialController::class)->middleware('module:testimonials');
+    Route::apiResource('facilities', FacilityController::class)->middleware('module:facilities');
+    Route::apiResource('recognitions', RecognitionController::class)->middleware('module:recognitions');
+
+    Route::middleware('module:menus')->group(function () {
+        Route::post('/menus/reorder', [MenuController::class, 'reorder']);
+        Route::apiResource('menus', MenuController::class);
+    });
+
+    Route::middleware('module:contact-messages')->group(function () {
+        Route::get('/contact-messages', [ContactMessageController::class, 'index']);
+        Route::get('/contact-messages/unread-count', [ContactMessageController::class, 'unreadCount']);
+        Route::get('/contact-messages/{contactMessage}', [ContactMessageController::class, 'show']);
+        Route::patch('/contact-messages/{contactMessage}/status', [ContactMessageController::class, 'updateStatus']);
+        Route::delete('/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy']);
+    });
 });

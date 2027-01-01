@@ -19,6 +19,8 @@ class StoreAgendaRequest extends FormRequest
             'location' => 'nullable|string|max:255',
             'event_date' => 'required|date',
             'status' => 'required|in:published,draft',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
         ];
     }
 }

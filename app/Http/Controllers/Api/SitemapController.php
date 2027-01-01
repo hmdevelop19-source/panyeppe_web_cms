@@ -23,7 +23,7 @@ class SitemapController extends Controller
             'pages' => $pages,
             'agendas' => $agendas,
             'announcements' => $announcements,
-            'baseUrl' => config('app.url_frontend', 'https://portalpesantren.ac.id'),
+            'baseUrl' => rtrim(config('app.url_frontend'), '/'),
         ])->render();
 
         return response($xml, 200)->header('Content-Type', 'text/xml');

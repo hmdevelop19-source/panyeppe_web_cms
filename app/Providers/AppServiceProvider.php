@@ -7,6 +7,7 @@ use App\Models\Announcement;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Leader;
+use App\Models\Media;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Setting;
@@ -48,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         Banner::observe(CacheObserver::class);
         Setting::observe(CacheObserver::class);
         Category::observe(CacheObserver::class);
+        Media::observe(CacheObserver::class);
         Leader::observe(CacheObserver::class);
         Testimonial::observe(CacheObserver::class);
         Facility::observe(CacheObserver::class);

@@ -14,6 +14,8 @@ class AnnouncementResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'content' => $this->content,
+            'meta_title' => $this->meta_title,
+            'meta_description' => $this->meta_description,
             'status' => $this->status,
             'priority' => $this->priority,
             'created_at' => $this->created_at,

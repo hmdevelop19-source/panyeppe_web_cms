@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PermissionController extends Controller
 {
@@ -27,8 +28,8 @@ class PermissionController extends Controller
     public function update(Request $request)
     {
         $request->validate([
-            'role' => 'required|string',
-            'menu' => 'required|string',
+            'role' => 'required|in:admin,editor,author',
+            'menu' => ['required', Rule::in(Permission::MODULES)],
             'can_access' => 'required|boolean',
         ]);
 

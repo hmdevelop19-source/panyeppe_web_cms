@@ -39,7 +39,15 @@ class ContactMessageController extends Controller
             $query->where('status', $request->status);
         }
 
-        $messages = $query->paginate(20);
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('email', 'like', "%{$request->search}%")
+                    ->orWhere('subject', 'like', "%{$request->search}%");
+            });
+        }
+
+        $messages = $query->paginate($request->per_page ?? 20);
 
         return ContactMessageResource::collection($messages);
     }

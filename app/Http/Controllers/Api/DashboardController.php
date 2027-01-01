@@ -29,7 +29,7 @@ class DashboardController extends Controller
             'recent_posts' => Post::with('category')->latest()->take(5)->get(),
             'trends' => $this->getTrends(),
             'recent_messages' => ContactMessage::latest()->take(5)->get(),
-            'upcoming_agendas' => Agenda::where('event_date', '>=', now())->orderBy('event_date')->take(5)->get(),
+            'upcoming_agendas' => Agenda::whereDate('event_date', '>=', now('Asia/Jakarta')->toDateString())->orderBy('event_date')->take(5)->get(),
             'system' => [
                 'php_version' => PHP_VERSION,
                 'server' => $_SERVER['SERVER_SOFTWARE'] ?? 'Unknown',

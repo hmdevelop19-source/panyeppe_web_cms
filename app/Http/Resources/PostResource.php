@@ -24,6 +24,8 @@ class PostResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'content' => $this->content,
+            'meta_title' => $this->meta_title,
+            'meta_description' => $this->meta_description,
             'cover_image' => $this->cover_image,
             'cover_image_id' => $this->cover_image_id,
             'cover_image_obj' => $this->whenLoaded('coverImage'),

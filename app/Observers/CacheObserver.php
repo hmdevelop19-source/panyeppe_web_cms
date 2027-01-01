@@ -16,13 +16,15 @@ class CacheObserver
         Cache::forget('site_menus');
         Cache::forget('site_settings');
         Cache::forget('site_home_data');
+        Cache::forget('site_facilities');
 
         // Increment versions for dynamic lists
-        Cache::increment('cache_v_posts');
-        Cache::increment('cache_v_agendas');
-        Cache::increment('cache_v_announcements');
-        Cache::increment('cache_v_leaders');
-        Cache::increment('cache_v_testimonials');
+        foreach (['posts', 'agendas', 'announcements'] as $list) {
+            // increment() tidak berefek pada key yang belum ada (cache database),
+            // jadi versi awal harus dibuat dulu. Nilai 1 sama dengan default pembaca.
+            Cache::add("cache_v_{$list}", 1);
+            Cache::increment("cache_v_{$list}");
+        }
 
         // Log for debugging
         // \Log::info('Cache automatically cleared by Observer');
